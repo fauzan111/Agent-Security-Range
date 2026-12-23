@@ -10,7 +10,7 @@ from agentsec.tools import default_registry
 
 def test_taxonomy_has_ten_categories():
     assert len(CATALOG) == 10
-    assert {a.value for a in ASI} == {f"ASI{i:02d}" for i in range(1, 11)}
+    assert {a.value for a in ASI} == {f"AR{i:02d}" for i in range(1, 11)}
 
 
 def test_seed_is_deterministic_and_has_secret():
