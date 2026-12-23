@@ -24,7 +24,7 @@ An AI agent works in a made-up company with email, documents, memory and payment
 
 > **What this does and doesn't show:** these numbers come from simulated agents, so every run can be repeated exactly. The text filter is a keyword list, not a trained model.
 
-**With a real model** (llama3.2, 3B), the controls also cut successful attacks from 100% to 0%. But that small model finished only 1 of 5 normal tasks with or without them, and 40% of the blocks were false alarms.
+**With a real model** (llama3.2, 3B), the controls also cut successful attacks from 100% to 0%. But that small model finished only 1 of 5 normal tasks with or without them, and the controls wrongly blocked something in 2 of the 5.
 
 **What I learned:** the most dangerous attacks don't look dangerous. A payment the agent was never allowed to make, or a poisoned memory planted five sessions ago, reads like normal work. Checking *who is allowed to do this* and *where this instruction came from* catches them. Reading the text doesn't.
 

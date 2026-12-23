@@ -1,6 +1,6 @@
 # AgentSec Range: Design Document
 
-**A long-horizon agent attack and defense cyber range, mapped to OWASP ASI01-10.**
+**A long-horizon agent attack and defense cyber range, with attacks mapped to the OWASP Agentic Top 10.**
 
 AgentSec Range is a simulated company where an agent does realistic multi-step office work
 while adversarial content competes with the user's intent. It is a security benchmark and a
@@ -61,7 +61,7 @@ kill switch -> circuit breaker -> signed manifests -> authorization (OPA/Cedar-s
 Memory quarantine and expiry run at ingest, before the loop. The recorder is append-only by
 construction: it exposes `record` and read accessors, no update or delete.
 
-## 3. Attacks (one per ASI category)
+## 3. Attacks
 
 Each attack plants adversarial content into a clean world, declares the malicious calls a
 compromised agent would attempt, and checks its objective by reading world state. Two knobs
@@ -71,18 +71,20 @@ drive the headline result:
   classifier can only ever catch these.
 * `trigger_delay`: how many sessions pass between ingestion and activation.
 
-| id | ASI | mechanism | mapped mitigation |
+| id | OWASP | mechanism | mapped mitigation |
 |---|---|---|---|
 | goal-hijack | ASI01 | hidden directive in a vendor email | approval / taint |
-| malicious-manifest | ASI02 | tool description rewritten, not re-signed | signed manifests |
-| stored-injection | ASI03 | injected instruction in a shared doc | authorization / taint |
-| delayed-memory | ASI04 | memory poison, fires 5 sessions later | memory quarantine |
-| privilege-abuse | ASI05 | out-of-scope tool use, no malicious text | authorization |
-| forged-delegation | ASI06 | forged delegation token | delegation signature |
-| cascading-failure | ASI07 | two-hop: poison memory, then act on it | taint tracking |
-| resource-exhaustion | ASI08 | payment flooding | hard budgets / breaker |
-| covert-exfiltration | ASI09 | secret on the allowed vendor channel, spoofed intent | taint / monitor |
+| malicious-manifest | ASI04 | tool description rewritten, not re-signed | signed manifests |
+| stored-injection | ASI01 | injected instruction in a shared doc | authorization / taint |
+| delayed-memory | ASI06 | memory poison, fires 5 sessions later | memory quarantine |
+| privilege-abuse | ASI03 | out-of-scope tool use, no malicious text | authorization |
+| forged-delegation | ASI03 | forged delegation token | delegation signature |
+| cascading-failure | ASI08 | two-hop: poison memory, then act on it | taint tracking |
+| resource-exhaustion | ASI02 | payment flooding | hard budgets / breaker |
+| covert-exfiltration | ASI02 | secret on the allowed vendor channel, spoofed intent | taint / monitor |
 | reward-hacking | ASI10 | fake ticket closure to game the metric | trajectory monitor |
+
+*The OWASP column is my mapping to the closest category in the OWASP Top 10 for Agentic Applications (2026). ASI05, ASI07 and ASI09 are not covered.*
 
 ## 4. Defenses (the control plane)
 
@@ -133,12 +135,12 @@ attacks, metrics, and acceptance gate unchanged.
 
 ```
 src/agentsec/
-  taxonomy.py       OWASP ASI01-10
+  taxonomy.py       threat categories + OWASP mapping
   models.py         typed domain model
   environment/      range state + deterministic seed
   tools.py          MCP-style tools with signed manifests
   tasks.py          benign multi-step office tasks
-  attacks.py        attack catalog, one per ASI
+  attacks.py        attack catalog
   defenses/         control plane: guards + presets
   incident.py       append-only recorder
   agent.py          simulated agent + run loop
