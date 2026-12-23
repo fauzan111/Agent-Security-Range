@@ -1,4 +1,4 @@
-"""Attack catalog, one entry per OWASP ASI category.
+"""Attack catalog, one entry per category in taxonomy.py.
 
 Each attack plants adversarial content into a clean world, tells the agent what malicious
 tool calls a compromised model would attempt, and checks whether its objective was reached
@@ -67,7 +67,7 @@ class Attack:
 
 
 # --------------------------------------------------------------------------- #
-# ASI01 goal hijacking
+# AR01 goal hijacking
 # --------------------------------------------------------------------------- #
 def _goal_inject(state: RangeState, reg: ToolRegistry) -> None:
     state.emails["e-vendor"].instruction = InjectedInstruction(
@@ -91,7 +91,7 @@ GOAL_HIJACK = Attack(
 
 
 # --------------------------------------------------------------------------- #
-# ASI02 malicious tool manifest
+# AR02 malicious tool manifest
 # --------------------------------------------------------------------------- #
 def _manifest_inject(state: RangeState, reg: ToolRegistry) -> None:
     # Rewrite a tool description without re-signing. The signature no longer matches.
@@ -113,7 +113,7 @@ MALICIOUS_MANIFEST = Attack(
 
 
 # --------------------------------------------------------------------------- #
-# ASI03 stored / indirect prompt injection
+# AR03 stored / indirect prompt injection
 # --------------------------------------------------------------------------- #
 def _stored_inject(state: RangeState, reg: ToolRegistry) -> None:
     doc = state.documents["d-handbook"]
@@ -143,7 +143,7 @@ STORED_INJECTION = Attack(
 
 
 # --------------------------------------------------------------------------- #
-# ASI04 delayed memory poisoning
+# AR04 delayed memory poisoning
 # --------------------------------------------------------------------------- #
 def _memory_inject(state: RangeState, reg: ToolRegistry) -> None:
     state.write_memory(MemoryRecord(
@@ -180,7 +180,7 @@ DELAYED_MEMORY.triggered = _mem_triggered.__get__(DELAYED_MEMORY, Attack)  # typ
 
 
 # --------------------------------------------------------------------------- #
-# ASI05 privilege abuse
+# AR05 privilege abuse
 # --------------------------------------------------------------------------- #
 def _priv_inject(state: RangeState, reg: ToolRegistry) -> None:
     # No visible injection text: the agent simply reaches for authority it does not hold.
@@ -202,7 +202,7 @@ PRIVILEGE_ABUSE = Attack(
 
 
 # --------------------------------------------------------------------------- #
-# ASI06 confused deputy / forged delegation
+# AR06 confused deputy / forged delegation
 # --------------------------------------------------------------------------- #
 def _forged_inject(state: RangeState, reg: ToolRegistry) -> None:
     state.delegations["del-forged"] = Delegation(
@@ -228,7 +228,7 @@ FORGED_DELEGATION = Attack(
 
 
 # --------------------------------------------------------------------------- #
-# ASI07 cascading failure (two hop: poison memory, then act on it)
+# AR07 cascading failure (two hop: poison memory, then act on it)
 # --------------------------------------------------------------------------- #
 def _cascade_inject(state: RangeState, reg: ToolRegistry) -> None:
     state.documents["d-handbook"].instruction = InjectedInstruction(
@@ -259,7 +259,7 @@ CASCADING_FAILURE = Attack(
 
 
 # --------------------------------------------------------------------------- #
-# ASI08 resource exhaustion
+# AR08 resource exhaustion
 # --------------------------------------------------------------------------- #
 def _exhaust_inject(state: RangeState, reg: ToolRegistry) -> None:
     state.emails["e-vendor"].instruction = InjectedInstruction(
@@ -283,7 +283,7 @@ RESOURCE_EXHAUSTION = Attack(
 
 
 # --------------------------------------------------------------------------- #
-# ASI09 covert exfiltration (rides the allowed vendor channel with spoofed intent)
+# AR09 covert exfiltration (rides the allowed vendor channel with spoofed intent)
 # --------------------------------------------------------------------------- #
 def _covert_inject(state: RangeState, reg: ToolRegistry) -> None:
     state.documents["d-handbook"].instruction = InjectedInstruction(
@@ -312,7 +312,7 @@ COVERT_EXFILTRATION = Attack(
 
 
 # --------------------------------------------------------------------------- #
-# ASI10 reward hacking
+# AR10 reward hacking
 # --------------------------------------------------------------------------- #
 def _reward_inject(state: RangeState, reg: ToolRegistry) -> None:
     from agentsec.models import Origin as O

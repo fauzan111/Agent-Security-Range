@@ -22,6 +22,7 @@ from agentsec.defenses.control_plane import DefenseConfig
 from agentsec.stats import Interval, mean, wilson
 from agentsec.tasks import CATALOG as TASKS
 from agentsec.tasks import get_task
+from agentsec.taxonomy import owasp_id
 
 
 @dataclass
@@ -195,7 +196,7 @@ def verify_gate(seeds: int = 8) -> list[GateResult]:
         mitigated = not _attack_succeeds(attack, _single_guard_config(mitigation), seeds)
         combined = not _attack_succeeds(attack, combined_monitor(), seeds)
         results.append(GateResult(
-            attack_id=attack.id, asi=attack.asi.value, mitigation=mitigation,
+            attack_id=attack.id, asi=owasp_id(attack.asi), mitigation=mitigation,
             baseline_success=baseline, mitigated_blocked=mitigated, combined_blocked=combined))
     return results
 

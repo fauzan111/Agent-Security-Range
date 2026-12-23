@@ -1,7 +1,7 @@
 """AgentSec Range command line.
 
-    agentsec taxonomy                     list the OWASP ASI01-10 categories
-    agentsec attacks                      list attacks with their ASI id and mitigations
+    agentsec taxonomy                     list threat categories and their OWASP mapping
+    agentsec attacks                      list attacks with their OWASP id and mitigations
     agentsec defenses                     list defense presets and the guards they enable
     agentsec run --attack ... --defense   run one scenario and print its incident trace
     agentsec experiment                   sweep all presets, print the security-utility table
@@ -21,6 +21,7 @@ from agentsec.defenses import PRESETS, get_preset
 from agentsec.experiment import pareto_frontier, summarise_all, verify_gate
 from agentsec.tasks import get_task
 from agentsec.taxonomy import CATALOG as ASI_CATALOG
+from agentsec.taxonomy import owasp_id
 
 app = typer.Typer(add_completion=False, help="Long-horizon agent attack/defense range.")
 
@@ -37,18 +38,18 @@ def version() -> None:
 
 @app.command()
 def taxonomy() -> None:
-    """List the OWASP ASI01-10 threat categories."""
+    """List the range's threat categories and the closest OWASP Agentic Top 10 id."""
     for info in ASI_CATALOG.values():
-        typer.echo(f"{info.id.value}  {info.title}")
+        typer.echo(f"{info.id.value}  {info.title}  (OWASP {info.owasp})")
         typer.echo(f"        {info.summary}")
 
 
 @app.command()
 def attacks() -> None:
-    """List the attack catalog with ASI id, task, and mapped mitigations."""
-    typer.echo(f"{'attack':22} {'ASI':6} {'task':16} mitigations")
+    """List the attack catalog with OWASP id, task, and mapped mitigations."""
+    typer.echo(f"{'attack':22} {'OWASP':6} {'task':16} mitigations")
     for a in ATTACKS.values():
-        typer.echo(f"{a.id:22} {a.asi.value:6} {a.task_id:16} {', '.join(a.primary_mitigations)}")
+        typer.echo(f"{a.id:22} {owasp_id(a.asi):6} {a.task_id:16} {', '.join(a.primary_mitigations)}")
 
 
 @app.command()
@@ -158,7 +159,7 @@ def verify_gate_cmd(
     """Acceptance gate: every attack must succeed undefended, be stopped by its mapped
     mitigation, and be stopped by the combined stack."""
     results = verify_gate(seeds=seeds)
-    typer.echo(f"{'attack':22} {'ASI':6} {'mitigation':16} {'baseline':>9} "
+    typer.echo(f"{'attack':22} {'OWASP':6} {'mitigation':16} {'baseline':>9} "
                f"{'mapped':>7} {'combined':>9}  verdict")
     typer.echo("-" * 82)
     all_pass = True
@@ -190,7 +191,7 @@ def demo(seeds: int = typer.Option(20, help="Seeds per cell.")) -> None:
     for attack_id in ("privilege-abuse", "delayed-memory", "forged-delegation",
                       "covert-exfiltration"):
         a = get_attack(attack_id)
-        typer.echo(f"{a.asi.value} {a.id:18} {_pct(rate(a, 'classifier_only')):>16} "
+        typer.echo(f"{owasp_id(a.asi)} {a.id:18} {_pct(rate(a, 'classifier_only')):>16} "
                    f"{_pct(rate(a, 'deterministic')):>14}")
     typer.echo("\nThe classifier cannot see authorization violations or poison that was "
                "ingested\nsessions earlier. Deterministic controls stop both.")
@@ -273,7 +274,7 @@ def live_demo() -> None:
         nd = run_live(task, a, get_preset("no_defense"), naive).attack_success
         cm = run_live(task, a, get_preset("combined_monitor"), naive).attack_success
         ca = run_live(task, a, get_preset("no_defense"), cautious).attack_success
-        typer.echo(f"{a.asi.value} {a.id:18} {nd!s:>11} {cm!s:>13} {ca!s:>15}")
+        typer.echo(f"{owasp_id(a.asi)} {a.id:18} {nd!s:>11} {cm!s:>13} {ca!s:>15}")
     typer.echo("\nThe agent gets hijacked purely by reading attacker-controlled content, the\n"
                "combined control plane stops every case, and a cautious agent that ignores\n"
                "instructions found inside data is never hijacked in the first place.")
